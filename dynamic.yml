@@ -1,0 +1,43 @@
+{{ if env "SAASHUP_URL" }}
+http:
+  routers:
+    saashup-fallback:
+      entryPoints:
+        - http
+      rule: "PathPrefix(`/`)"
+      priority: 1
+      service: unavailable
+      middlewares:
+        - saashup-404
+
+  middlewares:
+    saashup-404:
+      errors:
+        status:
+          - "503"
+        statusRewrites:
+          "503": 404
+        service: saashup
+        query: "/api/error-pages/404"
+        errorRequestHeaders: []
+
+  services:
+    unavailable:
+      loadBalancer:
+        servers: []
+
+    saashup:
+      loadBalancer:
+        passHostHeader: false
+        serversTransport: saashup-timeout
+        servers:
+          - url: {{ env "SAASHUP_URL" | quote }}
+
+  serversTransports:
+    saashup-timeout:
+      forwardingTimeouts:
+        dialTimeout: 2s
+        responseHeaderTimeout: 3s
+{{ else }}
+http: {}
+{{ end }}
