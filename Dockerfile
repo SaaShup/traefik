@@ -1,4 +1,4 @@
-FROM traefik:v3.8.0
+FROM traefik:v3.8.1
 
 LABEL prometheus_address="traefik:8081"
 LABEL prometheus_scrape="true"
