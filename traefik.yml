@@ -13,8 +13,13 @@ api:
 entryPoints:
   http:
     address: ":80"
+  https:
+    address: ":443"
   metrics:
     address: ":8081"
+
+ping:
+  entryPoint: metrics
 
 providers:
   docker:
